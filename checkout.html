@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Checkout | HIGHEST BUNDLES</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">
+    <span class="logo">HB</span>
+    <span>HIGHEST <b>BUNDLES</b><small>Affordable Data. Fast Delivery. Trusted Service.</small></span>
+  </a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="packages.html">Buy Data</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<main class="page">
+  <span class="eyebrow">ORDER DETAILS</span>
+  <h1>Complete your order.</h1>
+  <p class="page-intro">Check your selected bundle and enter the recipient details.</p>
+
+  <section class="panel">
+    <div id="order-summary"><p>Loading your selected package...</p></div>
+    <form id="order-form">
+      <div class="field">
+        <label for="phone">Your contact phone number</label>
+        <input id="phone" type="tel" placeholder="e.g. 0241234567" required>
+      </div>
+      <div class="field">
+        <label for="recipient">Who will receive the data?</label>
+        <select id="recipient" required>
+          <option value="Myself">Myself</option>
+          <option value="Someone else">Someone else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="payment">Preferred payment method</label>
+        <select id="payment" required>
+          <option value="MoMo">Mobile Money (MoMo)</option>
+          <option value="Card">Bank card</option>
+        </select>
+      </div>
+      <div class="notice">Demo order only: payment collection and automatic data delivery are not active yet.</div>
+      <button type="submit">Create demo order</button>
+    </form>
+    <div id="result" aria-live="polite"></div>
+    <p><a href="packages.html">← Back to packages</a></p>
+  </section>
+</main>
+
+<footer>
+  <div><b>HIGHEST BUNDLES</b><p>Affordable Data. Fast Delivery. Trusted Service.</p></div>
+  <div><a href="index.html">Home</a><a href="contact.html">Contact</a></div>
+  <p class="small">© <span id="year"></span> HIGHEST BUNDLES.</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="package-data.js"></script>
+<script src="packages.js"></script>
+</body>
+</html>

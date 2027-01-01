@@ -1,0 +1,6 @@
+[build]
+  publish = "."
+
+# No payment or supplier functions are configured in this starter.
+# Add secure Netlify Functions or Supabase Edge Functions only after
+# receiving official API credentials and implementing server-side verification.

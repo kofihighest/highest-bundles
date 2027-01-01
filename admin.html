@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HIGHEST BUNDLES | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --navy:#101329;--navy2:#191e3d;--gold:#e7bd65;
+ --purple:#8065ed;--bg:#f4f5fb;--white:#fff;
+ --text:#222642;--muted:#8990a7;--line:#e9eaf2;
+ --green:#15966a;--red:#dc5366;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+#loginBox{max-width:410px;margin:8vh auto;background:white;padding:32px;border-radius:20px;box-shadow:0 15px 50px #10132915}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px;color:var(--gold)}
+.logo span{color:white}
+.loginlogo{color:var(--navy);margin-bottom:20px}
+.loginlogo span{color:var(--purple)}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin:7px 0 15px;outline:none;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+label{font-size:12px;font-weight:700;color:#596078}
+.primary{background:linear-gradient(110deg,var(--purple),#a16de7);color:white;padding:12px 17px;border-radius:10px;font-weight:700}
+.gold{background:var(--gold);color:#201a10;padding:12px 17px;border-radius:10px;font-weight:800}
+.danger{background:#fff0f2;color:var(--red);padding:9px 12px;border-radius:9px}
+.success{background:#e7f8f0;color:var(--green);padding:9px 12px;border-radius:9px}
+#loginBox button{width:100%}
+#dashboard{display:none}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:linear-gradient(180deg,var(--navy),#171b37);color:white;padding:25px 17px;display:flex;flex-direction:column;z-index:5}
+.brand{padding:5px 12px 27px;border-bottom:1px solid #ffffff18}
+.brand small{display:block;color:#a7abc1;font-size:10px;letter-spacing:2px;margin-top:8px}
+.navlabel{font-size:10px;color:#8289a8;letter-spacing:2px;margin:23px 12px 9px}
+.navbtn{display:flex;align-items:center;gap:13px;width:100%;padding:13px 14px;background:transparent;color:#b8bdd2;text-align:left;border-radius:10px;margin:3px 0;font-size:13px;font-weight:600}
+.navbtn:hover,.navbtn.active{background:linear-gradient(100deg,#7960dc55,#a17bdf22);color:white}
+.navbtn.active{border-left:3px solid var(--gold)}
+.navicon{width:20px;text-align:center;font-size:17px}
+.sidebottom{margin-top:auto;border-top:1px solid #ffffff18;padding-top:15px}
+.main{margin-left:250px;padding:27px 32px;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:27px}
+.topbar h1{font-size:25px;margin:0}
+.topbar p{color:var(--muted);font-size:13px;margin:7px 0 0}
+.topright{display:flex;align-items:center;gap:12px}
+.avatar{background:#eee8ff;color:var(--purple);font-weight:900;width:39px;height:39px;border-radius:50%;display:grid;place-items:center}
+.section{display:none}.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:17px;margin-bottom:20px}
+.stat{background:white;border:1px solid #ececf4;border-radius:17px;padding:20px;box-shadow:0 5px 20px #15173507;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:75px;height:75px;border-radius:50%;right:-25px;top:-25px;background:#8065ed12}
+.stat small{color:var(--muted);font-weight:600;font-size:12px}
+.stat h2{font-size:25px;margin:13px 0 4px;letter-spacing:-.7px}
+.stat .sub{font-size:11px;color:var(--muted)}
+.stat .symbol{font-size:20px;color:var(--purple)}
+.panel{background:white;border:1px solid #ececf4;border-radius:17px;padding:22px;margin-bottom:19px;box-shadow:0 5px 20px #15173507}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+.panel h3{font-size:16px;margin:0}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:650px}
+th,td{padding:14px 12px;text-align:left;border-bottom:1px solid #f0f0f5;font-size:12px}
+th{color:#858ba1;background:#fafaff;font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+td{color:#424861}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#f0edff;color:#755bd1;font-size:10px;font-weight:700}
+.notice{padding:13px 15px;border-radius:11px;background:#f3f0ff;color:#5d4aa7;font-size:12px;margin:12px 0}
+.sectiontitle{font-size:20px;margin:0 0 5px}
+.hidden{display:none}
+.mobilemenu{display:none;background:var(--navy);color:white;border-radius:9px;padding:10px}
+a{text-decoration:none}
+@media(max-width:850px){
+ .sidebar{width:220px;transform:translateX(-100%);transition:.25s}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0;padding:20px 14px}
+ .mobilemenu{display:block}
+ .grid2{grid-template-columns:1fr}
+ .topbar h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div id="loginBox">
+ <div class="logo loginlogo">HIGHEST <span>BUNDLES</span></div>
+ <h2>Welcome Back</h2>
+ <p class="muted">Sign in to your business control centre.</p>
+ <label>ADMIN EMAIL</label>
+ <input id="email" type="email" placeholder="Enter admin email">
+ <label>PASSWORD</label>
+ <input id="password" type="password" placeholder="Enter password">
+ <button class="primary" onclick="login()">Sign In →</button>
+ <div id="loginMessage" class="notice">Secure administrator access.</div>
+</div>
+
+<div id="dashboard">
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="logo">HIGHEST <span>BUNDLES</span></div>
+  <small>BUSINESS MANAGEMENT</small>
+ </div>
+
+ <div class="navlabel">MAIN MENU</div>
+ <button class="navbtn" onclick="goHome()"><span class="navicon">⌂</span> Home</button>
+ <button class="navbtn active" onclick="showSection('overview',this)"><span class="navicon">◈</span> Overview</button>
+ <button class="navbtn" onclick="showSection('orders',this)"><span class="navicon">▣</span> Orders</button>
+ <button class="navbtn" onclick="showSection('packages',this)"><span class="navicon">▦</span> Packages & Pricing</button>
+
+ <div class="navlabel">FINANCIAL MANAGEMENT</div>
+ <button class="navbtn" onclick="showSection('expenses',this)"><span class="navicon">◉</span> Expenses</button>
+ <button class="navbtn" onclick="showSection('suppliers',this)"><span class="navicon">♧</span> Suppliers</button>
+ <button class="navbtn" onclick="showSection('refunds',this)"><span class="navicon">↩</span> Refunds</button>
+ <button class="navbtn" onclick="showSection('reports',this)"><span class="navicon">▤</span> Reports</button>
+
+ <div class="navlabel">BUSINESS CONTROL</div>
+ <button class="navbtn" onclick="showSection('activity',this)"><span class="navicon">◷</span> Activity Log</button>
+
+ <div class="sidebottom">
+  <button class="navbtn" onclick="goHome()">↗ View Customer Website</button>
+  <button class="navbtn" onclick="logout()">⇥ Sign Out</button>
+  <p class="muted" style="padding:0 12px">HIGHEST BUNDLES © 2027</p>
+ </div>
+</aside>
+
+<main class="main">
+ <div class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+   <button class="mobilemenu" onclick="toggleMenu()">☰</button>
+   <div><h1 id="pageTitle">Business Overview</h1><p id="pageSubtitle">Your business at a glance.</p></div>
+  </div>
+  <div class="topright">
+   <button class="primary" onclick="loadAll()">↻ Refresh</button>
+   <div class="avatar">HB</div>
+  </div>
+ </div>
+
+ <section id="overview" class="section active">
+  <div class="cards">
+   <div class="stat"><span class="symbol">↗</span><br><small>VERIFIED SALES</small><h2 id="sales">GH₵0.00</h2><span class="sub">All recorded paid orders</span></div>
+   <div class="stat"><span class="symbol">◈</span><br><small>SUPPLIER COSTS</small><h2 id="costs">GH₵0.00</h2><span class="sub">Recorded order costs</span></div>
+   <div class="stat"><span class="symbol">▤</span><br><small>BUSINESS EXPENSES</small><h2 id="expenseTotal">GH₵0.00</h2><span class="sub">Recorded expenses</span></div>
+   <div class="stat"><span class="symbol">✦</span><br><small>ESTIMATED NET PROFIT</small><h2 id="profit">GH₵0.00</h2><span class="sub">Subject to complete cost records</span></div>
+   <div class="stat"><span class="symbol">▣</span><br><small>TOTAL ORDERS</small><h2 id="orderCount">0</h2><span class="sub">All order records</span></div>
+   <div class="stat"><span class="symbol">◷</span><br><small>PENDING PAYMENTS</small><h2 id="pendingCount">0</h2><span class="sub">Awaiting payment confirmation</span></div>
+  </div>
+  <div class="panel">
+   <div class="panelhead"><h3>Business Financial Summary</h3><span class="pill">LIVE DATABASE</span></div>
+   <p class="muted">Sales count only orders whose payment status is marked successful. Profit is incomplete if supplier costs are missing. Refunds must also be included before relying on final profit figures.</p>
+   <div id="profitWarning" class="notice">Loading business figures...</div>
+  </div>
+  <div class="panel">
+   <div class="panelhead"><h3>Recent Orders</h3><button class="primary" onclick="showSection('orders',document.querySelectorAll('.navbtn')[2])">View Orders</button></div>
+   <div class="tablewrap"><table><thead><tr><th>Customer</th><th>Network</th><th>Package</th><th>Amount</th><th>Payment</th></tr></thead><tbody id="recentOrders"></tbody></table></div>
+  </div>
+ </section>
+
+ <section id="orders" class="section">
+  <div class="panel">
+   <div class="panelhead"><h3>Customer Orders</h3><span class="pill">ORDER MANAGEMENT</span></div>
+   <input id="orderSearch" placeholder="Search customer, phone, network or order ID" oninput="renderOrders()">
+   <div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Network</th><th>Package</th><th>Amount</th><th>Payment</th><th>Delivery</th><th>Action</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
+   <p class="muted">Payment status can only be updated by a trusted payment verification system.</p>
+  </div>
+ </section>
+
+ <section id="packages" class="section">
+  <div class="panel">
+   <div class="panelhead"><h3>Manage Bundle Packages</h3><span class="pill">PRODUCT CONTROL</span></div>
+   <div class="formgrid">
+    <div><label>NETWORK</label><select id="pNetwork"><option>MTN</option><option>Telecel</option><option>AT</option></select></div>
+    <div><label>PACKAGE SIZE</label><input id="pSize" placeholder="e.g. 5GB"></div>
+    <div><label>SUPPLIER COST (GH₵)</label><input id="pCost" type="number" min="0" step=".01"></div>
+    <div><label>SELLING PRICE (GH₵)</label><input id="pPrice" type="number" min="0" step=".01"></div>
+   </div>
+   <button class="primary" onclick="savePackage()">＋ Save Package</button>
+  </div>
+  <div class="panel"><h3>Available Packages</h3><div class="tablewrap"><table><thead><tr><th>Network</th><th>Package</th><th>Cost</th><th>Price</th><th>Active</th><th>Action</th></tr></thead><tbody id="packagesTable"></tbody></table></div></div>
+ </section>
+
+ <section id="expenses" class="section">
+  <div class="panel">
+   <h3>Record Business Expense</h3>
+   <div class="formgrid">
+    <div><label>DATE</label><input id="eDate" type="date"></div>
+    <div><label>CATEGORY</label><select id="eCategory"><option>Internet</option><option>Advertising</option><option>Transaction Charges</option><option>Transport</option><option>Other</option></select></div>
+    <div><label>AMOUNT (GH₵)</label><input id="eAmount" type="number" min=".01" step=".01"></div>
+   </div>
+   <label>DESCRIPTION</label><input id="eDescription" placeholder="What was this expense for?">
+   <button class="primary" onclick="saveExpense()">＋ Record Expense</button>
+  </div>
+  <div class="panel"><h3>Expense History</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead><tbody id="expensesTable"></tbody></table></div></div>
+ </section>
+
+ <section id="suppliers" class="section">
+  <div class="panel">
+   <h3>Add New Supplier</h3>
+   <div class="formgrid">
+    <div><label>SUPPLIER NAME</label><input id="sName" placeholder="Supplier name"></div>
+    <div><label>CONTACT DETAILS</label><input id="sContact" placeholder="Phone or email"></div>
+   </div>
+   <label>NOTES</label><input id="sNotes" placeholder="Additional information">
+   <button class="primary" onclick="saveSupplier()">＋ Add Supplier</button>
+  </div>
+  <div class="panel">
+   <h3>Supplier Wallet Transaction</h3>
+   <div class="formgrid">
+    <div><label>SUPPLIER</label><select id="tSupplier"></select></div>
+    <div><label>TRANSACTION TYPE</label><select id="tType"><option value="top_up">Wallet Top-up</option><option value="purchase">Purchase</option><option value="refund">Supplier Refund</option></select></div>
+    <div><label>AMOUNT (GH₵)</label><input id="tAmount" type="number" min=".01" step=".01"></div>
+   </div>
+   <label>DESCRIPTION</label><input id="tDescription" placeholder="Transaction details">
+   <button class="primary" onclick="saveTransaction()">＋ Record Transaction</button>
+   <p class="muted">Wallet top-ups are cash movements, not operating expenses. Purchases should be reconciled against order supplier costs.</p>
+  </div>
+  <div class="panel"><h3>Supplier Wallet Balances</h3><div class="tablewrap"><table><thead><tr><th>Supplier</th><th>Balance</th><th>Top-ups</th><th>Purchases</th><th>Refunds</th></tr></thead><tbody id="supplierTable"></tbody></table></div></div>
+ </section>
+
+ <section id="refunds" class="section">
+  <div class="panel">
+   <h3>Record Refund Request</h3>
+   <div class="formgrid">
+    <div><label>ORDER ID</label><input id="rOrder" placeholder="Order ID"></div>
+    <div><label>CUSTOMER PHONE</label><input id="rPhone" placeholder="Phone number"></div>
+    <div><label>REFUND AMOUNT (GH₵)</label><input id="rAmount" type="number" min=".01" step=".01"></div>
+   </div>
+   <label>REASON</label><input id="rReason" placeholder="Reason for refund">
+   <button class="primary" onclick="saveRefund()">＋ Record Refund</button>
+  </div>
+  <div class="panel"><h3>Refund History</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Order</th><th>Phone</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="refundTable"></tbody></table></div><p class="muted">Only mark a refund paid after the customer has actually received the money.</p></div>
+ </section>
+
+ <section id="reports" class="section">
+  <div class="panel"><div class="panelhead"><h3>Daily Business Reports</h3><span class="pill">LAST 90 DAYS</span></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Orders</th><th>Sales</th><th>Supplier Cost</th><th>Expenses</th><th>Net Profit</th></tr></thead><tbody id="reportsTable"></tbody></table></div><p class="muted">The current report view is provisional. Refund-aware and Ghana-timezone reporting must be completed and tested before treating it as final accounts.</p></div>
+ </section>
+
+ <section id="activity" class="section">
+  <div class="panel"><h3>Admin Activity History</h3><p class="muted">Records of actions performed in the dashboard.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Action</th><th>Description</th></tr></thead><tbody id="activityTable"></tbody></table></div></div>
+ </section>
+</main>
+</div>
+
+<script>
+const SUPABASE_URL="https://mvirjaqdicplgvklvaex.supabase.co";
+const SUPABASE_KEY="sb_publishable_YP4b0mwHpd75BGbbDREqUg_33G-b8Z-";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,ordersData=[],expenseData=[],reportData=[];
+const el=id=>document.getElementById(id);
+const money=n=>"GH₵"+Number(n||0).toFixed(2);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const paidStatuses=["paid","success","successful","succeeded","completed","confirmed"];
+
+function goHome(){location.href="index.html"}
+function toggleMenu(){el("sidebar").classList.toggle("open")}
+function showSection(id,button){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ el(id).classList.add("active");
+ document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));
+ if(button)button.classList.add("active");
+ const titles={overview:"Business Overview",orders:"Customer Orders",packages:"Packages & Pricing",expenses:"Business Expenses",suppliers:"Supplier Management",refunds:"Refund Management",reports:"Business Reports",activity:"Activity History"};
+ el("pageTitle").textContent=titles[id]||"Dashboard";
+ el("pageSubtitle").textContent="HIGHEST BUNDLES business management centre.";
+ el("sidebar").classList.remove("open");
+}
+
+async function login(){
+ el("loginMessage").textContent="Signing in...";
+ const {data,error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});
+ if(error){el("loginMessage").textContent=error.message;return}
+ await checkAdmin(data.user);
+}
+async function checkAdmin(user){
+ const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(error||!data){await db.auth.signOut();el("loginMessage").textContent="This account is not authorised as an admin.";return}
+ currentUser=user;el("loginBox").style.display="none";el("dashboard").style.display="block";await loadAll();
+}
+async function logout(){await db.auth.signOut();location.reload()}
+async function logAction(action,description){
+ if(!currentUser)return;
+ const {error}=await db.from("admin_activity").insert({user_id:currentUser.id,action,description});
+ if(error)console.warn("Activity log error:",error.message);
+}
+async function loadAll(){
+ await Promise.all([loadOrders(),loadExpenses(),loadPackages(),loadSuppliers(),loadRefunds(),loadReports(),loadActivity()]);
+ updateOverview();
+}
+async function loadOrders(){
+ const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(500);
+ if(error){el("ordersTable").innerHTML="<tr><td colspan='8'>"+esc(error.message)+"</td></tr>";return}
+ ordersData=data||[];renderOrders();
+ el("recentOrders").innerHTML=ordersData.slice(0,5).map(o=>`<tr><td>${esc(o.customer_name||o.phone)}</td><td>${esc(o.network)}</td><td>${esc(o.package_size)}</td><td>${money(o.amount)}</td><td><span class="pill">${esc(o.payment_status)}</span></td></tr>`).join("")||"<tr><td colspan='5'>No orders yet.</td></tr>";
+}
+function renderOrders(){
+ const q=(el("orderSearch")?.value||"").toLowerCase();
+ const rows=ordersData.filter(o=>[o.phone,o.customer_name,o.network,o.package_size,o.id].join(" ").toLowerCase().includes(q));
+ el("ordersTable").innerHTML=rows.map(o=>`<tr>
+ <td>${esc(new Date(o.created_at).toLocaleString())}</td>
+ <td>${esc(o.customer_name||"Customer")}<br>${esc(o.phone)}</td>
+ <td>${esc(o.network)}</td><td>${esc(o.package_size)}</td><td>${money(o.amount)}</td>
+ <td><span class="pill">${esc(o.payment_status)}</span></td><td><span class="pill">${esc(o.delivery_status)}</span></td>
+ <td><button class="primary" onclick="fulfilOrder('${o.id}')">Record Delivery</button></td></tr>`).join("")||"<tr><td colspan='8'>No orders found.</td></tr>";
+}
+async function fulfilOrder(id){
+ const o=ordersData.find(x=>x.id===id);if(!o)return;
+ if(!paidStatuses.includes(String(o.payment_status||"").toLowerCase())){alert("This order is not confirmed as paid.");return}
+ if(!confirm("Continue only if you have actually delivered this bundle. Record delivery?"))return;
+ const c=prompt("Enter actual supplier cost in GH₵:");if(c===null)return;
+ const cost=Number(c);if(!Number.isFinite(cost)||cost<0){alert("Enter a valid cost.");return}
+ const note=prompt("Delivery reference or note (optional):")||"";
+ const {error}=await db.from("orders").update({delivery_status:"delivered",supplier_cost:cost,delivery_method:"manual",delivery_note:note,delivered_at:new Date().toISOString()}).eq("id",id);
+ if(error){alert(error.message);return}
+ await logAction("Manual delivery recorded","Order "+id);await loadAll();alert("Delivery record saved.");
+}
+async function loadExpenses(){
+ const {data,error}=await db.from("business_expenses").select("*").order("expense_date",{ascending:false});
+ if(error){el("expensesTable").innerHTML="<tr><td colspan='4'>"+esc(error.message)+"</td></tr>";return}
+ expenseData=data||[];
+ el("expensesTable").innerHTML=expenseData.map(x=>`<tr><td>${esc(x.expense_date)}</td><td>${esc(x.category)}</td><td>${esc(x.description||"")}</td><td>${money(x.amount)}</td></tr>`).join("")||"<tr><td colspan='4'>No expenses recorded.</td></tr>";
+}
+async function saveExpense(){
+ const amount=Number(el("eAmount").value);
+ if(!el("eDate").value||!Number.isFinite(amount)||amount<=0){alert("Enter a date and valid amount.");return}
+ const {error}=await db.from("business_expenses").insert({expense_date:el("eDate").value,category:el("eCategory").value,description:el("eDescription").value.trim(),amount,created_by:currentUser.id});
+ if(error){alert(error.message);return}
+ await logAction("Expense recorded",money(amount));el("eAmount").value="";el("eDescription").value="";await loadAll();alert("Expense saved.");
+}
+async function loadPackages(){
+ const {data,error}=await db.from("bundle_packages").select("*").order("network").order("package_size");
+ if(error){el("packagesTable").innerHTML="<tr><td colspan='6'>"+esc(error.message)+"</td></tr>";return}
+ el("packagesTable").innerHTML=(data||[]).map(p=>`<tr><td>${esc(p.network)}</td><td>${esc(p.package_size)}</td><td>${money(p.supplier_cost)}</td><td>${money(p.selling_price)}</td><td>${p.is_active?"Yes":"No"}</td><td><button class="primary" onclick="togglePackage('${p.id}',${p.is_active})">${p.is_active?"Deactivate":"Activate"}</button></td></tr>`).join("")||"<tr><td colspan='6'>No packages added.</td></tr>";
+}
+async function savePackage(){
+ const size=el("pSize").value.trim(),cost=Number(el("pCost").value),price=Number(el("pPrice").value);
+ if(!size||!Number.isFinite(cost)||!Number.isFinite(price)||cost<0||price<0){alert("Enter valid package details.");return}
+ const {error}=await db.from("bundle_packages").upsert({network:el("pNetwork").value,package_size:size,supplier_cost:cost,selling_price:price,is_active:true,updated_at:new Date().toISOString()},{onConflict:"network,package_size"});
+ if(error){alert(error.message);return}
+ await logAction("Package saved",size);await loadAll();alert("Package saved.");
+}
+async function togglePackage(id,active){
+ const {error}=await db.from("bundle_packages").update({is_active:!active}).eq("id",id);
+ if(error){alert(error.message);return}await logAction("Package status changed",id);await loadAll();
+}
+async function loadSuppliers(){
+ const {data,error}=await db.from("suppliers").select("*").order("supplier_name");
+ if(error){el("supplierTable").innerHTML="<tr><td colspan='5'>"+esc(error.message)+"</td></tr>";return}
+ el("tSupplier").innerHTML=(data||[]).map(s=>`<option value="${s.id}">${esc(s.supplier_name)}</option>`).join("");
+ const {data:b,error:be}=await db.from("supplier_wallet_balances").select("*");
+ if(be){el("supplierTable").innerHTML="<tr><td colspan='5'>"+esc(be.message)+"</td></tr>";return}
+ el("supplierTable").innerHTML=(b||[]).map(s=>`<tr><td>${esc(s.supplier_name)}</td><td>${money(s.wallet_balance)}</td><td>${money(s.total_top_ups)}</td><td>${money(s.total_purchases)}</td><td>${money(s.total_refunds)}</td></tr>`).join("")||"<tr><td colspan='5'>No suppliers added.</td></tr>";
+}
+async function saveSupplier(){
+ const name=el("sName").value.trim();if(!name){alert("Enter supplier name.");return}
+ const {error}=await db.from("suppliers").insert({supplier_name:name,contact_details:el("sContact").value.trim(),notes:el("sNotes").value.trim()});
+ if(error){alert(error.message);return}await logAction("Supplier added",name);el("sName").value="";el("sContact").value="";el("sNotes").value="";await loadAll();alert("Supplier saved.");
+}
+async function saveTransaction(){
+ const supplier=el("tSupplier").value,amount=Number(el("tAmount").value);
+ if(!supplier||!Number.isFinite(amount)||amount<=0){alert("Select supplier and enter a valid amount.");return}
+ const {error}=await db.from("supplier_transactions").insert({supplier_id:supplier,transaction_type:el("tType").value,amount,description:el("tDescription").value.trim(),created_by:currentUser.id});
+ if(error){alert(error.message);return}await logAction("Supplier transaction recorded",el("tType").value+" "+money(amount));el("tAmount").value="";el("tDescription").value="";await loadAll();alert("Transaction recorded.");
+}
+async function loadRefunds(){
+ const {data,error}=await db.from("refunds").select("*").order("created_at",{ascending:false});
+ if(error){el("refundTable").innerHTML="<tr><td colspan='6'>"+esc(error.message)+"</td></tr>";return}
+ el("refundTable").innerHTML=(data||[]).map(r=>`<tr><td>${esc(new Date(r.created_at).toLocaleDateString())}</td><td>${esc(r.order_id)}</td><td>${esc(r.customer_phone)}</td><td>${money(r.refund_amount)}</td><td><span class="pill">${esc(r.refund_status)}</span></td><td>${r.refund_status==="pending"?`<button class="primary" onclick="setRefund('${r.id}','approved')">Approve</button> <button class="danger" onclick="setRefund('${r.id}','rejected')">Reject</button>`:r.refund_status==="approved"?`<button class="success" onclick="setRefund('${r.id}','paid')">Mark Paid</button>`:"—"}</td></tr>`).join("")||"<tr><td colspan='6'>No refunds recorded.</td></tr>";
+}
+async function saveRefund(){
+ const order=el("rOrder").value.trim(),phone=el("rPhone").value.trim(),amount=Number(el("rAmount").value),reason=el("rReason").value.trim();
+ if(!order||!phone||!reason||!Number.isFinite(amount)||amount<=0){alert("Complete all refund details.");return}
+ const {error}=await db.from("refunds").insert({order_id:order,customer_phone:phone,refund_amount:amount,reason,created_by:currentUser.id});
+ if(error){alert(error.message);return}await logAction("Refund request recorded",order);el("rOrder").value="";el("rPhone").value="";el("rAmount").value="";el("rReason").value="";await loadAll();alert("Refund request saved.");
+}
+async function setRefund(id,status){
+ if(status==="paid"&&!confirm("Confirm that the customer has actually received the refund?"))return;
+ const update={refund_status:status};if(status==="paid")update.paid_at=new Date().toISOString();
+ const {error}=await db.from("refunds").update(update).eq("id",id);
+ if(error){alert(error.message);return}await logAction("Refund status changed",status+" "+id);await loadAll();
+}
+async function loadReports(){
+ const {data,error}=await db.from("daily_business_reports").select("*").order("report_date",{ascending:false}).limit(90);
+ if(error){el("reportsTable").innerHTML="<tr><td colspan='6'>"+esc(error.message)+"</td></tr>";return}
+ reportData=data||[];
+ el("reportsTable").innerHTML=reportData.map(r=>`<tr><td>${esc(r.report_date)}</td><td>${r.total_orders}</td><td>${money(r.total_sales)}</td><td>${money(r.supplier_cost)}</td><td>${money(r.total_expenses)}</td><td>${money(r.net_profit)}</td></tr>`).join("")||"<tr><td colspan='6'>No report data yet.</td></tr>";
+}
+async function loadActivity(){
+ const {data,error}=await db.from("admin_activity").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){el("activityTable").innerHTML="<tr><td colspan='3'>"+esc(error.message)+"</td></tr>";return}
+ el("activityTable").innerHTML=(data||[]).map(a=>`<tr><td>${esc(new Date(a.created_at).toLocaleString())}</td><td>${esc(a.action)}</td><td>${esc(a.description||"")}</td></tr>`).join("")||"<tr><td colspan='3'>No activity yet.</td></tr>";
+}
+function updateOverview(){
+ const paid=ordersData.filter(o=>paidStatuses.includes(String(o.payment_status||"").toLowerCase()));
+ const sales=paid.reduce((n,o)=>n+Number(o.amount||0),0);
+ const costs=paid.reduce((n,o)=>n+Number(o.supplier_cost||0),0);
+ const missing=paid.filter(o=>o.supplier_cost===null||o.supplier_cost===undefined).length;
+ const expenses=expenseData.reduce((n,x)=>n+Number(x.amount||0),0);
+ const refundRows=reportData.reduce((n,r)=>n+0,0);
+ el("sales").textContent=money(sales);
+ el("costs").textContent=money(costs);
+ el("expenseTotal").textContent=money(expenses);
+ el("profit").textContent=missing?"Incomplete":money(sales-costs-expenses-refundRows);
+ el("orderCount").textContent=ordersData.length;
+ el("pendingCount").textContent=ordersData.filter(o=>String(o.payment_status||"").toLowerCase()==="pending").length;
+ el("profitWarning").textContent=missing?missing+" paid order(s) are missing supplier costs. Profit is incomplete.": "Figures are provisional. Confirm supplier costs and refunds before relying on final profit.";
+}
+el("eDate").value=new Date().toISOString().slice(0,10);
+db.auth.getSession().then(({data})=>{if(data.session)checkAdmin(data.session.user)});
+</script>
+<script src="package-data.js"></script>
+<script src="packages.js"></script>
+</body>
+</html>

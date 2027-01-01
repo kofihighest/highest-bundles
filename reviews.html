@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Reviews | HIGHEST BUNDLES</title>
+<link rel="stylesheet" href="styles.css">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #07152f, #142c65, #4b168c);
+  color: white;
+}
+
+header {
+  padding: 25px 15px;
+  text-align: center;
+  background: linear-gradient(100deg, #06152f, #173c86, #7226b9);
+  border-bottom: 3px solid #ffbd35;
+}
+
+header h1 {
+  color: #ffcf42;
+  margin: 0;
+  font-size: 27px;
+  letter-spacing: 2px;
+}
+
+header p { color: #e3eaff; }
+
+nav {
+  margin-top: 18px;
+}
+
+nav a {
+  display: inline-block;
+  color: white;
+  text-decoration: none;
+  margin: 5px 10px;
+  font-weight: bold;
+}
+
+nav a:hover { color: #ffcf42; }
+
+.hero {
+  text-align: center;
+  padding: 55px 20px 35px;
+}
+
+.hero .tag {
+  display: inline-block;
+  background: #ffbd35;
+  color: #17234a;
+  padding: 8px 17px;
+  border-radius: 30px;
+  font-weight: bold;
+}
+
+.hero h2 {
+  font-size: clamp(30px, 6vw, 45px);
+  margin: 20px 0 12px;
+}
+
+.hero h2 span { color: #ffcf42; }
+
+.hero p {
+  color: #dce6ff;
+  line-height: 1.7;
+}
+
+.container {
+  width: min(900px, 92%);
+  margin: 0 auto 50px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.card {
+  background: white;
+  color: #17234a;
+  border-radius: 20px;
+  padding: 27px;
+  box-shadow: 0 15px 40px #0004;
+}
+
+.card h3 {
+  color: #5420a5;
+  margin-top: 0;
+  font-size: 22px;
+}
+
+label {
+  display: block;
+  margin: 16px 0 7px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d5d9e8;
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+  background: #f7f8ff;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #702ac2;
+  box-shadow: 0 0 0 3px #702ac222;
+}
+
+textarea { resize: vertical; }
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #ffbd35, #ff8b28);
+  color: #17234a;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover { opacity: .9; }
+
+.review {
+  background: #f3f0ff;
+  border-left: 5px solid #702ac2;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+
+.review h4 {
+  margin: 0 0 8px;
+  color: #5420a5;
+}
+
+.stars {
+  color: #f2a900;
+  letter-spacing: 2px;
+}
+
+.review p {
+  color: #37405c;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+.empty {
+  color: #67708b;
+  background: #f3f0ff;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  padding: 25px 15px;
+  background: #07152f;
+  color: #dce6ff;
+}
+
+footer strong { color: #ffcf42; }
+
+@media (max-width: 650px) {
+  .container { grid-template-columns: 1fr; }
+  .hero { padding-top: 40px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>HIGHEST BUNDLES</h1>
+  <p>Affordable Data. Fast Delivery. Trusted Service.</p>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="packages.html">Packages</a>
+    <a href="about.html">About Us</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <span class="tag">YOUR VOICE MATTERS ⭐</span>
+  <h2>We Value Your <span>Feedback!</span></h2>
+  <p>Have you enjoyed our service? Share your experience.<br>
+  Your feedback helps us serve you better.</p>
+</section>
+
+<main class="container">
+
+  <section class="card">
+    <h3>✍️ Write a Review</h3>
+    <p>Tell us what you think about our service.</p>
+
+    <form id="reviewForm">
+      <label for="name">Your Name</label>
+      <input id="name" type="text" placeholder="Enter your name" maxlength="60" required>
+
+      <label for="rating">Rate Our Service</label>
+      <select id="rating" required>
+        <option value="">Select your rating</option>
+        <option value="5">★★★★★ Excellent</option>
+        <option value="4">★★★★ Very Good</option>
+        <option value="3">★★★ Good</option>
+        <option value="2">★★ Fair</option>
+        <option value="1">★ Poor</option>
+      </select>
+
+      <label for="message">Your Experience</label>
+      <textarea id="message" rows="5" maxlength="1000"
+        placeholder="Write your review here..." required></textarea>
+
+      <button type="submit">Submit My Review 🚀</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3>💬 Customer Experiences</h3>
+    <p>See feedback submitted in this browser.</p>
+    <div id="reviewsList">
+      <div class="empty">⭐ No reviews yet. Be the first to share your experience!</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 <strong>HIGHEST BUNDLES</strong>. All rights reserved.</p>
+  <p>Thank you for choosing us ❤️</p>
+</footer>
+
+<script>
+const form = document.getElementById("reviewForm");
+const list = document.getElementById("reviewsList");
+
+function displayReviews() {
+  const reviews = JSON.parse(localStorage.getItem("highestReviews") || "[]");
+  list.innerHTML = "";
+
+  if (reviews.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "⭐ No reviews yet. Be the first to share your experience!";
+    list.appendChild(empty);
+    return;
+  }
+
+  reviews.slice().reverse().forEach(review => {
+    const article = document.createElement("article");
+    article.className = "review";
+
+    const heading = document.createElement("h4");
+    heading.textContent = review.name;
+
+    const stars = document.createElement("div");
+    stars.className = "stars";
+    stars.textContent = "★".repeat(Number(review.rating));
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = review.message;
+
+    article.append(heading, stars, paragraph);
+    list.appendChild(article);
+  });
+}
+
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const reviews = JSON.parse(localStorage.getItem("highestReviews") || "[]");
+
+  reviews.push({
+    name: document.getElementById("name").value.trim(),
+    rating: document.getElementById("rating").value,
+    message: document.getElementById("message").value.trim()
+  });
+
+  localStorage.setItem("highestReviews", JSON.stringify(reviews));
+
+  displayReviews();
+  form.reset();
+  alert("Thank you! Your review has been saved.");
+});
+
+displayReviews();
+</script>
+
+</body>
+</html>
